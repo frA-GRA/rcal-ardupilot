@@ -251,7 +251,7 @@ impl MavlinkSimService {
         self.cancel_token.cancel();
         std::thread::sleep(Duration::from_secs(4));
         for handle in &mut self.task_handles {
-            (&mut *handle).abort();
+            (*handle).abort();
         }
         std::thread::sleep(Duration::from_secs(1));
     }
@@ -635,19 +635,19 @@ mod test {
         let mut cap = CapabilityStatusType_::default();
         set_availability(&mut cap, true);
         #[cfg(uci_ge_2_5)]
-        assert_eq!(cap.availability, AvailabilityEnum::Available);
+        assert_eq!(*cap.availability(), AvailabilityEnum::Available);
         #[cfg(not(uci_ge_2_5))]
         assert_eq!(
-            cap.availability_info.availability,
+            *cap.availability_info().availability(),
             CapabilityAvailabilityEnum::Available
         );
 
         set_availability(&mut cap, false);
         #[cfg(uci_ge_2_5)]
-        assert_eq!(cap.availability, AvailabilityEnum::Unavailable);
+        assert_eq!(*cap.availability(), AvailabilityEnum::Unavailable);
         #[cfg(not(uci_ge_2_5))]
         assert_eq!(
-            cap.availability_info.availability,
+            *cap.availability_info().availability(),
             CapabilityAvailabilityEnum::Unavailable
         );
     }
