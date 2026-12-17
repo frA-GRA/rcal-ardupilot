@@ -120,6 +120,13 @@ impl MavlinkSimService {
             logger.clone(),
         );
 
+        // Delay writer creation so remote readers (e.g. radio-bridge) have time
+        // to announce themselves via SEDP. dust_dds only matches writers with
+        // readers at writer creation time; readers announced later are never
+        // matched. Waiting here lets remote reader announcements arrive before
+        // we create our writers.
+        std::thread::sleep(std::time::Duration::from_secs(5));
+
         let pos_writer =
             svc.create_writer::<PositionReport_>("PositionReport", TopicQos::default())?;
         let sys_writer = svc.create_writer::<SystemStatus_>("SystemStatus", TopicQos::default())?;
