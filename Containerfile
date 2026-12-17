@@ -10,10 +10,14 @@ RUN printf '\n[patch.crates-io]\nrcal = { path = "/rcal" }\nrcal_macros = { path
 RUN RCAL_CALCONFIG_PATH=/build/docker/CALConfig.docker.toml RCAL_XSD_PATH=/build/docker/A-GRA_MessageDefinitions_v6_0_a.xsd cargo build --release --bins
 
 # Final image
-# 
+#
 FROM debian:bookworm-slim
 WORKDIR /app
 COPY docker/CALConfig.docker.toml /app/CALConfig.toml
 COPY --from=builder /build/target/release/rcal_ardupilot /app/
 
-CMD ["./rcal_ardupilot"]
+# Use a bash wrapper to ensure SIGTERM is properly forwarded to the binary
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+CMD ["/app/entrypoint.sh"]
